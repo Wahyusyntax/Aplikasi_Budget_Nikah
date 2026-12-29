@@ -1,0 +1,19 @@
+# Kredensial & data lokal — JANGAN pernah ikut commit
+backend/config/config.local.php
+.env
+.env.*
+
+# Instance MySQL development lokal
+.devdb/
+
+# Dependensi & hasil build
+node_modules/
+frontend/dist/
+
+# Artefak sistem
+.DS_Store
+*.log
+
+# Hasil kemas
+deploy/budget-nikah/
+deploy/budget-nikah.zip

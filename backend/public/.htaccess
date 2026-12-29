@@ -1,0 +1,48 @@
+# Budget Nikah — konfigurasi Apache (shared hosting: Hostinger, Niagahoster, cPanel)
+Options -Indexes -MultiViews
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1) Paksa HTTPS — hapus komentar bila sertifikat SSL sudah terpasang
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  # 2) Blokir folder kode internal. Wajib untuk paket datar, yaitu saat semua
+  #    isi paket (src/, config/, bin/) ikut berada di dalam public_html.
+  RewriteRule ^(src|config|bin|tests|database)(/|$) - [F,L]
+
+  # 3) Berkas/asal yang benar-benar ada disajikan langsung (assets, favicon)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 4) Sisa request (API / rute SPA) masuk lewat index.php
+  RewriteRule ^(.*)$ index.php/$1 [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "same-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  Header unset X-Powered-By
+</IfModule>
+
+# Berkas sensitif tidak boleh diakses langsung
+<FilesMatch "^(config\.(local\.)?php|\.env|.*\.md|.*\.sql|.*\.log|.*\.sh)$">
+  Require all denied
+</FilesMatch>
+
+# Cache aset statis yang sudah ber-hash; HTML jangan pernah di-cache
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+DirectoryIndex index.php index.html
